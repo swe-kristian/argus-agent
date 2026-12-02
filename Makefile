@@ -1,6 +1,7 @@
 GO ?= go
 CLANG ?= clang
 ARCH ?= $(shell uname -m | sed 's/x86_64/x86/;s/aarch64/arm64/')
+MULTIARCH_INCLUDE := /usr/include/$(shell uname -m)-linux-gnu
 BPF_OBJ := bpf/argus_bpfel.o
 BIN := bin/argus
 
@@ -34,8 +35,8 @@ bpf: $(BPF_OBJ)
 
 $(BPF_OBJ): bpf/argus.bpf.c bpf/argus.h bpf/bpf_helpers.h bpf/vmlinux.h
 	@command -v $(CLANG) >/dev/null 2>&1 || { echo "clang not found: cannot compile BPF object (see docs/EBPF.md)"; exit 1; }
-	$(CLANG) -target bpf -D__TARGET_ARCH_$(ARCH) -O2 -g -Wall -Werror \
-		-fno-stack-protector -fno-jump-tables -I bpf -c bpf/argus.bpf.c -o $@
+		$(CLANG) -target bpf -D__TARGET_ARCH_$(ARCH) -O2 -g -Wall -Werror \
+			-fno-stack-protector -fno-jump-tables -I bpf -I $(MULTIARCH_INCLUDE) -c bpf/argus.bpf.c -o $@
 	@if command -v llvm-strip >/dev/null 2>&1; then llvm-strip -g $@; fi
 
 demo:
