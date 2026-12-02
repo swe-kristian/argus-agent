@@ -61,11 +61,14 @@ func TestBPFObjectCompiles(t *testing.T) {
 	if _, err := exec.LookPath("clang"); err != nil {
 		t.Skip("clang not found in PATH: BPF object compilation test skipped (see docs/EBPF.md)")
 	}
-	out, err := exec.Command("make", "bpf").CombinedOutput()
+	root := filepath.Join("..", "..")
+	cmd := exec.Command("make", "bpf")
+	cmd.Dir = root
+	out, err := cmd.CombinedOutput()
 	if err != nil {
 		t.Fatalf("make bpf failed: %v\n%s", err, out)
 	}
-	if _, err := os.Stat("bpf/argus_bpfel.o"); err != nil {
+	if _, err := os.Stat(filepath.Join(root, "bpf", "argus_bpfel.o")); err != nil {
 		t.Fatalf("object not produced: %v", err)
 	}
 }
