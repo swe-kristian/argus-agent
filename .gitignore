@@ -1,0 +1,8 @@
+/bin/
+/bpf/*.o
+/demo-out/
+/argus
+*.svg
+*.test
+*.out
+coverage.txt
